@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>빛을 따라서 — 최종태 목사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A2744;
+    --navy-deep: #0F1A30;
+    --navy-mid: #243459;
+    --gold: #C8A86B;
+    --gold-light: #E2C98A;
+    --cream: #F5F0E8;
+    --text-main: #1A2744;
+    --text-sub: #5a6a8a;
+    --border: #E2DDD5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--cream); color: var(--text-main); min-height: 100vh; }
+
+  header { background: var(--navy-deep); padding: 28px 24px 24px; text-align: center; border-bottom: 2px solid var(--gold); }
+  .broadcast-label { font-size: 11px; letter-spacing: 2px; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
+  header h1 { font-family: 'Noto Serif KR', serif; font-size: 26px; font-weight: 700; color: #fff; }
+  header h1 span { color: var(--gold-light); }
+  .pastor-info { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; }
+
+  .search-bar { background: var(--navy); padding: 16px 24px; display: flex; gap: 10px; align-items: center; }
+  .search-bar input { flex: 1; padding: 10px 14px; border: 1px solid rgba(200,168,107,0.3); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .search-bar input::placeholder { color: rgba(255,255,255,0.4); }
+  .search-bar input:focus { border-color: var(--gold); }
+  .video-count { font-size: 12px; color: rgba(255,255,255,0.5); white-space: nowrap; }
+
+  .player-section { background: var(--navy-deep); display: none; }
+  .player-section.active { display: block; }
+  .player-wrap { position: relative; padding-bottom: 56.25%; height: 0; }
+  .player-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .player-info { padding: 16px 20px; background: var(--navy); border-top: 1px solid rgba(200,168,107,0.2); }
+  .player-title { font-family: 'Noto Serif KR', serif; font-size: 15px; color: #fff; line-height: 1.5; margin-bottom: 4px; }
+  .player-date { font-size: 12px; color: var(--gold); }
+  .close-player { display: block; text-align: center; padding: 10px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); font-size: 12px; cursor: pointer; border: none; width: 100%; font-family: 'Noto Sans KR', sans-serif; }
+  .close-player:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  .grid-section { padding: 20px 16px; max-width: 900px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+
+  .card { background: #fff; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid var(--border); }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,39,68,0.12); }
+  .card.playing { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+
+  .thumbnail { position: relative; padding-bottom: 56.25%; background: var(--navy-mid); }
+  .thumbnail img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+  .play-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 44px; height: 44px; background: rgba(200,168,107,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+  .card:hover .play-overlay, .card.playing .play-overlay { opacity: 1; }
+  .play-overlay svg { width: 18px; height: 18px; fill: white; margin-left: 2px; }
+
+  .card-body { padding: 12px 14px 14px; }
+  .card-title { font-family: 'Noto Serif KR', serif; font-size: 13.5px; font-weight: 600; color: var(--text-main); line-height: 1.55; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-date { font-size: 11px; color: var(--text-sub); }
+
+  .status { text-align: center; padding: 60px 20px; color: var(--text-sub); font-size: 14px; grid-column: 1 / -1; }
+  .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 20px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card-title { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="broadcast-label">극동방송 · 빛을 따라서</div>
+  <h1>최종태 목사 <span>설교</span></h1>
+  <div class="pastor-info">서대문교회</div>
+</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="설교 제목 검색…" oninput="filterVideos()">
+  <span class="video-count" id="videoCount"></span>
+</div>
+
+<div class="player-section" id="playerSection">
+  <div class="player-wrap">
+    <iframe id="ytPlayer" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+  </div>
+  <div class="player-info">
+    <div class="player-title" id="playerTitle"></div>
+    <div class="player-date" id="playerDate"></div>
+  </div>
+  <button class="close-player" onclick="closePlayer()">▲ 닫기</button>
+</div>
+
+<div class="grid-section">
+  <div class="grid" id="grid">
+    <div class="status"><div class="spinner"></div>설교 목록을 불러오는 중…</div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'AIzaSyDsET9F4OJQvJXB7TU0UOLfBtsDbYpdcjs';
+const PLAYLIST_ID = 'PLFUUVvuEiU4g';
+
+let allVideos = [];
+let currentVideoId = null;
+
+async function fetchAllVideos() {
+  let videos = [];
+  let pageToken = '';
+  try {
+    do {
+      const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${PLAYLIST_ID}&key=${API_KEY}${pageToken ? '&pageToken=' + pageToken : ''}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      for (const item of data.items) {
+        const s = item.snippet;
+        if (s.resourceId && s.resourceId.videoId) {
+          videos.push({
+            id: s.resourceId.videoId,
+            title: s.title,
+            date: s.publishedAt ? s.publishedAt.slice(0,10) : '',
+            thumb: (s.thumbnails && (s.thumbnails.medium || s.thumbnails.default)) ?
+              (s.thumbnails.medium || s.thumbnails.default).url : ''
+          });
+        }
+      }
+      pageToken = data.nextPageToken || '';
+    } while (pageToken);
+  } catch(e) {
+    document.getElementById('grid').innerHTML = `<div class="status">❌ 불러오기 실패: ${e.message}</div>`;
+    return;
+  }
+  allVideos = videos;
+  renderGrid(videos);
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  return str.replace(/-/g, '. ');
+}
+
+function renderGrid(videos) {
+  document.getElementById('videoCount').textContent = videos.length + '편';
+  const grid = document.getElementById('grid');
+  if (!videos.length) {
+    grid.innerHTML = '<div class="status">검색 결과가 없습니다.</div>';
+    return;
+  }
+  grid.innerHTML = videos.map(v => `
+    <div class="card${v.id === currentVideoId ? ' playing' : ''}" onclick="playVideo('${v.id}')">
+      <div class="thumbnail">
+        <img src="${v.thumb}" alt="" loading="lazy">
+        <div class="play-overlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${v.title}</div>
+        <div class="card-date">${formatDate(v.date)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function playVideo(id) {
+  const video = allVideos.find(v => v.id === id);
+  if (!video) return;
+  currentVideoId = id;
+  document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+  document.getElementById('playerTitle').textContent = video.title;
+  document.getElementById('playerDate').textContent = formatDate(video.date);
+  document.getElementById('playerSection').classList.add('active');
+  document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth' });
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  renderGrid(q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos);
+}
+
+function filterVideos() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  renderGrid(q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos);
+}
+
+function closePlayer() {
+  document.getElementById('playerSection').classList.remove('active');
+  document.getElementById('ytPlayer').src = '';
+  currentVideoId = null;
+  renderGrid(allVideos);
+}
+
+fetchAllVideos();
+</script>
+</body>
+</html>
