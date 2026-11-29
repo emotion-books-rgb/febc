@@ -173,9 +173,15 @@ async function loadNewBooks() {
     });
     const section = document.getElementById('newBooksSection');
     const list = document.getElementById('newBooksList');
+    const navLink = document.getElementById('navNewBooks');
     if (!section || !list) return;
-    if (!newBooks.length) { section.style.display = 'none'; return; }
+    if (!newBooks.length) {
+      section.style.display = 'none';
+      if (navLink) navLink.style.display = 'none';
+      return;
+    }
     section.style.display = 'block';
+    if (navLink) navLink.style.display = '';
     const displayBooks = newBooks.slice(0, 4);
     list.innerHTML = `<div class="new-books-grid">${displayBooks.map(b => newBookCard(b)).join('')}</div>`;
   } catch (e) {
