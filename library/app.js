@@ -176,7 +176,8 @@ async function loadNewBooks() {
     if (!section || !list) return;
     if (!newBooks.length) { section.style.display = 'none'; return; }
     section.style.display = 'block';
-    list.innerHTML = `<div class="new-books-grid">${newBooks.map(b => newBookCard(b)).join('')}</div>`;
+    const displayBooks = newBooks.slice(0, 4);
+    list.innerHTML = `<div class="new-books-grid">${displayBooks.map(b => newBookCard(b)).join('')}</div>`;
   } catch (e) {
     console.error('신간 로드 오류', e);
   }
