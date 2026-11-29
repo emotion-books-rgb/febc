@@ -25,6 +25,15 @@
   </div>
 
   <main>
+    <!-- 신간 소개 -->
+    <div class="new-books-section" id="newBooksSection" style="display:none;">
+      <div class="section-header">
+        <h2>🆕 신간 소개</h2>
+        <span class="section-sub">새로 들어온 책들을 만나보세요</span>
+      </div>
+      <div id="newBooksList" class="new-books-list"></div>
+    </div>
+
     <!-- 독자후기 미리보기 -->
     <div class="review-section">
       <div class="review-header">
@@ -107,6 +116,7 @@
   <script src="app.js"></script>
   <script>
     loadBooks();
+    loadNewBooks();
     loadReviews(3);
   </script>
 </body>

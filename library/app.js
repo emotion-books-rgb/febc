@@ -162,6 +162,40 @@ function bookCard(b) {
   </div>`;
 }
 
+// ===== 신간 소개 =====
+async function loadNewBooks() {
+  try {
+    const books = allBooks.length ? allBooks : await fetchSheet(CONFIG.SHEETS.BOOKS);
+    // 신간 컬럼이 'Y' 또는 '신간'인 도서 필터
+    const newBooks = books.filter(b => {
+      const v = (b['신간'] || '').trim().toUpperCase();
+      return v === 'Y' || v === '신간' || v === 'TRUE' || v === '✓' || v === '예';
+    });
+    const section = document.getElementById('newBooksSection');
+    const list = document.getElementById('newBooksList');
+    if (!section || !list) return;
+    if (!newBooks.length) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    list.innerHTML = `<div class="new-books-grid">${newBooks.map(b => newBookCard(b)).join('')}</div>`;
+  } catch (e) {
+    console.error('신간 로드 오류', e);
+  }
+}
+
+function newBookCard(b) {
+  const avail = b['상태'] === '대출가능';
+  return `<div class="new-book-card" onclick="openLoanModal(${JSON.stringify(b).replace(/"/g, '&quot;')})">
+    <div class="new-book-badge">NEW</div>
+    <div class="new-book-title">${b['도서명'] || ''}</div>
+    <div class="new-book-author">${b['저자'] || ''}</div>
+    ${b['출판사'] ? `<div class="new-book-publisher">${b['출판사']}</div>` : ''}
+    <div class="new-book-meta">
+      <span class="book-category">${getCategoryName(b['분류코드'])}</span>
+      <span class="status-badge ${avail ? 'badge-available' : 'badge-loaned'}">${avail ? '대출 가능' : '대출 중'}</span>
+    </div>
+  </div>`;
+}
+
 // ===== 대출 신청 모달 =====
 let currentBook = null;
 
