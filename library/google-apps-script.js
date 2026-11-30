@@ -197,9 +197,38 @@ function error(msg) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// ── CORS 허용 (GET 테스트용) ──
+// ── CORS 허용 (GET) + 카카오 책 검색 프록시 ──
+const KAKAO_API_KEY = 'c4acb4d498e86b6889f6d770bfe35d70';
+
 function doGet(e) {
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', message: '도서관 API 정상' }))
+  const params = e.parameter;
+
+  // 카카오 책 검색: ?action=kakaoBook&isbn=... 또는 &query=...
+  if (params.action === 'kakaoBook') {
+    try {
+      let url;
+      if (params.isbn) {
+        url = `https://dapi.kakao.com/v3/search/book?target=isbn&query=${encodeURIComponent(params.isbn)}`;
+      } else if (params.query) {
+        url = `https://dapi.kakao.com/v3/search/book?query=${encodeURIComponent(params.query)}&size=1`;
+      } else {
+        return jsonOut({ status: 'error', message: 'isbn 또는 query 필요' });
+      }
+      const res = UrlFetchApp.fetch(url, {
+        headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` }
+      });
+      const data = JSON.parse(res.getContentText());
+      return jsonOut({ status: 'ok', data: data });
+    } catch (err) {
+      return jsonOut({ status: 'error', message: err.toString() });
+    }
+  }
+
+  return jsonOut({ status: 'ok', message: '도서관 API 정상' });
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 

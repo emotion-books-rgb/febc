@@ -258,36 +258,27 @@
       });
     }
 
-    // ===== 책 표지 가져오기 =====
+    // ===== 카카오 책 검색 (Apps Script 프록시 경유) =====
+    const PROXY = CONFIG.APPS_SCRIPT_URL.replace('/exec', '/exec');
+
     async function fetchBookInfo(isbn, title, author) {
-      // 1) ISBN이 있으면 Open Library ISBN API로 바로 조회
-      if (isbn) {
-        const isbnClean = isbn.replace(/[-\s]/g, '');
-        try {
-          const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbnClean}&format=json&jscmd=data`);
-          if (res.ok) {
-            const data = await res.json();
-            const book = data[`ISBN:${isbnClean}`];
-            if (book) {
-              return {
-                cover: book.cover ? (book.cover.large || book.cover.medium || book.cover.small) : null,
-                desc: book.excerpts ? book.excerpts[0].text : null
-              };
-            }
-          }
-        } catch {}
-      }
-      // 2) ISBN 없으면 제목+저자로 검색
       try {
-        const q = encodeURIComponent(`${title} ${author}`.trim());
-        const res = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=1`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const doc = data.docs && data.docs[0];
-        if (!doc) return null;
+        let url;
+        const isbnClean = (isbn || '').replace(/[-\s]/g, '');
+        if (isbnClean) {
+          url = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&isbn=${encodeURIComponent(isbnClean)}`;
+        } else {
+          const q = `${title} ${author}`.trim();
+          url = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(q)}`;
+        }
+        const res = await fetch(url);
+        const json = await res.json();
+        const item = json.data && json.data.documents && json.data.documents[0];
+        if (!item) return null;
         return {
-          cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : null,
-          desc: doc.first_sentence ? (doc.first_sentence.value || doc.first_sentence) : null
+          cover: item.thumbnail || null,
+          desc: item.contents || null,
+          url: item.url || null
         };
       } catch { return null; }
     }
@@ -358,9 +349,10 @@
       }
       if (descEl) {
         if (info && info.desc) {
-          descEl.textContent = info.desc;
+          descEl.innerHTML = info.desc +
+            (info.url ? ` <a href="${info.url}" target="_blank" style="color:#3a5a3a;font-size:0.82rem;white-space:nowrap;">더 보기 →</a>` : '');
+          descEl.style.color = '';
         } else {
-          // Open Library에 정보가 없으면 기본 안내
           const parts = [];
           if (b['저자']) parts.push(`저자 ${b['저자']}`);
           if (b['출판사']) parts.push(`출판사 ${b['출판사']}`);
