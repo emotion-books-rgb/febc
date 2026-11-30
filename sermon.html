@@ -65,7 +65,23 @@
   .close-player { display: block; text-align: center; padding: 10px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); font-size: 12px; cursor: pointer; border: none; width: 100%; font-family: 'Noto Sans KR', sans-serif; }
   .close-player:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
-  .grid-section { padding: 20px 16px; max-width: 900px; margin: 0 auto; }
+  /* 최신 설교 큰 카드 */
+  .featured-section { max-width: 900px; margin: 0 auto; padding: 20px 16px 0; }
+  .section-label { font-size: 11px; letter-spacing: 2px; color: var(--text-sub); font-weight: 500; margin-bottom: 10px; }
+  .featured-card { background: #fff; border-radius: 10px; overflow: hidden; cursor: pointer; border: 1px solid var(--border); transition: box-shadow 0.2s; box-shadow: 0 4px 16px rgba(26,39,68,0.10); }
+  .featured-card:hover { box-shadow: 0 8px 28px rgba(26,39,68,0.18); }
+  .featured-card.playing { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  .featured-thumb { position: relative; padding-bottom: 42%; background: var(--navy-mid); }
+  .featured-thumb img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+  .featured-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 64px; height: 64px; background: rgba(200,168,107,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0.85; transition: opacity 0.2s; }
+  .featured-card:hover .featured-overlay { opacity: 1; }
+  .featured-overlay svg { width: 26px; height: 26px; fill: white; margin-left: 3px; }
+  .featured-body { padding: 16px 20px 18px; }
+  .featured-badge { display: inline-block; font-size: 10px; background: var(--gold); color: #fff; border-radius: 3px; padding: 2px 8px; margin-bottom: 10px; letter-spacing: 1px; }
+  .featured-title { font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 700; color: var(--text-main); line-height: 1.6; }
+
+  /* 나머지 그리드 */
+  .grid-section { padding: 16px 16px 20px; max-width: 900px; margin: 0 auto; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 
   .card { background: #fff; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid var(--border); }
@@ -89,6 +105,7 @@
     header h1 { font-size: 20px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
     .card-title { font-size: 12px; }
+    .featured-title { font-size: 15px; }
   }
 </style>
 </head>
@@ -134,7 +151,24 @@
   <button class="close-player" onclick="closePlayer()">▲ 닫기</button>
 </div>
 
+<!-- 최신 설교 큰 카드 -->
+<div class="featured-section" id="featuredSection" style="display:none;">
+  <div class="section-label">최신 설교</div>
+  <div class="featured-card" id="featuredCard">
+    <div class="featured-thumb">
+      <img id="featuredThumb" src="" alt="">
+      <div class="featured-overlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+    <div class="featured-body">
+      <div class="featured-badge">최신</div>
+      <div class="featured-title" id="featuredTitle"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 나머지 목록 -->
 <div class="grid-section">
+  <div class="section-label" id="listLabel" style="display:none;">전체 설교</div>
   <div class="grid" id="grid">
     <div class="status"><div class="spinner"></div>설교 목록을 불러오는 중…</div>
   </div>
@@ -186,7 +220,21 @@ async function fetchAllVideos() {
     return;
   }
   allVideos = videos;
-  renderGrid(videos);
+  renderFeatured(videos[0]);
+  renderGrid(videos.slice(1));
+  document.getElementById('videoCount').textContent = videos.length + '편';
+}
+
+function renderFeatured(v) {
+  if (!v) return;
+  const sec = document.getElementById('featuredSection');
+  const card = document.getElementById('featuredCard');
+  document.getElementById('featuredThumb').src = v.thumb;
+  document.getElementById('featuredTitle').textContent = v.title;
+  card.className = 'featured-card' + (v.id === currentVideoId ? ' playing' : '');
+  card.onclick = () => playVideo(v.id);
+  sec.style.display = 'block';
+  document.getElementById('listLabel').style.display = 'block';
 }
 
 function formatDate(str) {
@@ -195,7 +243,6 @@ function formatDate(str) {
 }
 
 function renderGrid(videos) {
-  document.getElementById('videoCount').textContent = videos.length + '편';
   const grid = document.getElementById('grid');
   if (!videos.length) {
     grid.innerHTML = '<div class="status">검색 결과가 없습니다.</div>';
@@ -224,19 +271,25 @@ function playVideo(id) {
   document.getElementById('playerSection').classList.add('active');
   document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth' });
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  renderGrid(q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos);
+  const filtered = q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos;
+  renderFeatured(filtered[0]);
+  renderGrid(filtered.slice(1));
 }
 
 function filterVideos() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  renderGrid(q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos);
+  const filtered = q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos;
+  document.getElementById('videoCount').textContent = filtered.length + '편';
+  renderFeatured(filtered[0]);
+  renderGrid(filtered.slice(1));
 }
 
 function closePlayer() {
   document.getElementById('playerSection').classList.remove('active');
   document.getElementById('ytPlayer').src = '';
   currentVideoId = null;
-  renderGrid(allVideos);
+  renderFeatured(allVideos[0]);
+  renderGrid(allVideos.slice(1));
 }
 
 fetchAllVideos();
