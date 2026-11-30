@@ -263,23 +263,45 @@
 
     async function fetchBookInfo(isbn, title, author) {
       try {
-        let url;
-        const isbnClean = (isbn || '').replace(/[-\s]/g, '');
-        if (isbnClean) {
-          url = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&isbn=${encodeURIComponent(isbnClean)}`;
-        } else {
-          const q = `${title} ${author}`.trim();
-          url = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(q)}`;
+        // 1차: 제목으로 검색 (가장 정확)
+        const titleQuery = (title || '').trim();
+        if (titleQuery) {
+          const url = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(titleQuery)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          const docs = json.data && json.data.documents;
+          if (docs && docs.length > 0) {
+            // 제목이 일치하는 책 우선 선택
+            const matched = docs.find(d =>
+              d.title && d.title.replace(/\s/g,'').includes(titleQuery.replace(/\s/g,'').substring(0,6))
+            ) || docs[0];
+            if (matched) {
+              return {
+                cover: matched.thumbnail || null,
+                desc: matched.contents || null,
+                url: matched.url || null
+              };
+            }
+          }
         }
-        const res = await fetch(url);
-        const json = await res.json();
-        const item = json.data && json.data.documents && json.data.documents[0];
-        if (!item) return null;
-        return {
-          cover: item.thumbnail || null,
-          desc: item.contents || null,
-          url: item.url || null
-        };
+
+        // 2차: 제목+저자로 재검색
+        if (titleQuery && author) {
+          const q = `${titleQuery} ${author}`.trim();
+          const url2 = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(q)}`;
+          const res2 = await fetch(url2);
+          const json2 = await res2.json();
+          const item2 = json2.data && json2.data.documents && json2.data.documents[0];
+          if (item2) {
+            return {
+              cover: item2.thumbnail || null,
+              desc: item2.contents || null,
+              url: item2.url || null
+            };
+          }
+        }
+
+        return null;
       } catch { return null; }
     }
 
@@ -340,7 +362,7 @@
     }
 
     async function enrichCard(card, b, idx) {
-      const info = await fetchBookInfo(b['isbn'] || b['ISBN'], b['도서명'], b['저자']);
+      const info = await fetchBookInfo(null, b['도서명'], b['저자']);
       const descEl = card.querySelector(`#desc-${idx}`);
       const coverEl = card.querySelector(`#cover-${idx}`);
 
