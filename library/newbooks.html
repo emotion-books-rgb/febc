@@ -301,23 +301,23 @@
 
       list.innerHTML = '';
 
-      for (const b of books) {
+      books.forEach((b, idx) => {
         const card = document.createElement('div');
         card.className = 'nb-card';
-        card.innerHTML = cardSkeleton(b);
+        card.innerHTML = cardSkeleton(b, idx);
         list.appendChild(card);
 
         // 비동기로 책 정보 보완
-        enrichCard(card, b);
-      }
+        enrichCard(card, b, idx);
+      });
     }
 
-    function cardSkeleton(b) {
+    function cardSkeleton(b, idx) {
       const avail = (b['상태'] || '') === '대출가능';
       const catName = CAT_MAP[b['분류']] || b['분류'] || '';
       return `
         <span class="nb-new-badge">NEW</span>
-        <div class="nb-cover" id="cover-${b['번호']}">
+        <div class="nb-cover" id="cover-${idx}">
           <span class="nb-cover-placeholder">📖</span>
         </div>
         <div class="nb-info">
@@ -327,7 +327,7 @@
             <span>${b['출판사'] || ''}</span>
             ${b['출판연도'] ? `<span>${b['출판연도']}</span>` : ''}
           </div>
-          <div class="nb-desc" id="desc-${b['번호']}">책 소개를 불러오는 중...</div>
+          <div class="nb-desc" id="desc-${idx}">책 소개를 불러오는 중...</div>
           <div class="nb-tags">
             ${catName ? `<span class="nb-tag">${catName}</span>` : ''}
             <span class="nb-avail ${avail ? 'ok' : 'out'}">${avail ? '대출 가능' : '대출 중'}</span>
@@ -339,10 +339,10 @@
         </div>`;
     }
 
-    async function enrichCard(card, b) {
+    async function enrichCard(card, b, idx) {
       const info = await fetchBookInfo(b['isbn'] || b['ISBN'], b['도서명'], b['저자']);
-      const descEl = card.querySelector(`#desc-${b['번호']}`);
-      const coverEl = card.querySelector(`#cover-${b['번호']}`);
+      const descEl = card.querySelector(`#desc-${idx}`);
+      const coverEl = card.querySelector(`#cover-${idx}`);
 
       if (info && info.cover) {
         coverEl.innerHTML = `<img src="${info.cover}" alt="표지" onerror="this.parentNode.innerHTML='<span class=nb-cover-placeholder>📖</span>'">`;
