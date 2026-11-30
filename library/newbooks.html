@@ -316,7 +316,7 @@
           <span class="nb-cover-placeholder">📖</span>
         </div>
         <div class="nb-info">
-          <div class="nb-title">${b['제목'] || '제목 없음'}</div>
+          <div class="nb-title">${b['도서명'] || '제목 없음'}</div>
           <div class="nb-meta">
             <span>${b['저자'] || ''}</span>
             <span>${b['출판사'] || ''}</span>
@@ -335,7 +335,7 @@
     }
 
     async function enrichCard(card, b) {
-      const info = await fetchBookInfo(b['제목'], b['저자']);
+      const info = await fetchBookInfo(b['도서명'], b['저자']);
       const descEl = card.querySelector(`#desc-${b['번호']}`);
       const coverEl = card.querySelector(`#cover-${b['번호']}`);
 
@@ -387,7 +387,7 @@
     let currentBook = null;
     function openLoan(book) {
       currentBook = book;
-      document.getElementById('loanBookTitle').textContent = `📚 ${book['제목']}`;
+      document.getElementById('loanBookTitle').textContent = `📚 ${book['도서명']}`;
       document.getElementById('loanName').value = '';
       document.getElementById('loanPhone').value = '';
       document.getElementById('loanModal').classList.add('open');
