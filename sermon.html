@@ -32,11 +32,19 @@
   .febc-site a { font-size: 11px; color: rgba(255,255,255,0.4); text-decoration: none; }
   .febc-site a:hover { color: var(--gold); }
 
-  .header-main { padding: 24px 24px 20px; text-align: center; }
+  .header-main { padding: 20px 24px 20px; text-align: center; }
   .broadcast-label { font-size: 11px; letter-spacing: 2px; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
   header h1 { font-family: 'Noto Serif KR', serif; font-size: 26px; font-weight: 700; color: #fff; }
   header h1 span { color: var(--gold-light); }
   .pastor-info { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; }
+
+  /* 서대문교회 로고 */
+  .church-logo-wrap { margin-top: 14px; }
+  .church-logo-wrap a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: rgba(255,255,255,0.07); border: 1px solid rgba(200,168,107,0.25); border-radius: 6px; padding: 7px 14px; transition: background 0.2s; }
+  .church-logo-wrap a:hover { background: rgba(255,255,255,0.13); }
+  .church-logo-icon { font-size: 16px; }
+  .church-logo-text { font-family: 'Noto Serif KR', serif; font-size: 13px; color: rgba(255,255,255,0.85); letter-spacing: 0.5px; }
+  .church-logo-url { font-size: 10px; color: rgba(255,255,255,0.35); margin-left: 2px; }
 
   /* 하단 푸터 */
   footer { background: #0a1020; border-top: 1px solid rgba(200,168,107,0.2); padding: 20px; text-align: center; }
@@ -103,6 +111,13 @@
     <div class="broadcast-label">빛을 따라서</div>
     <h1>최종태 <span>설교</span></h1>
     <div class="pastor-info">서대문교회</div>
+    <div class="church-logo-wrap">
+      <a href="https://schurch.kr" target="_blank">
+        <span class="church-logo-icon">⛪</span>
+        <span class="church-logo-text">서대문교회</span>
+        <span class="church-logo-url">schurch.kr</span>
+      </a>
+    </div>
   </div>
 </header>
 
