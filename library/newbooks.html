@@ -253,8 +253,8 @@
       const text = await res.text();
       const books = csvToArray(text);
       return books.filter(b => {
-        const v = (b['신간'] || '').trim().toUpperCase();
-        return v === 'Y' || v === '신간' || v === 'TRUE' || v === '✓' || v === '예';
+        const v = (b['신간'] || '').trim().toLowerCase();
+        return v === 'y' || v === 'yes' || v === '신간' || v === 'true' || v === '✓' || v === '예';
       });
     }
 
@@ -340,7 +340,7 @@
     }
 
     async function enrichCard(card, b) {
-      const info = await fetchBookInfo(b['ISBN'], b['도서명'], b['저자']);
+      const info = await fetchBookInfo(b['isbn'] || b['ISBN'], b['도서명'], b['저자']);
       const descEl = card.querySelector(`#desc-${b['번호']}`);
       const coverEl = card.querySelector(`#cover-${b['번호']}`);
 

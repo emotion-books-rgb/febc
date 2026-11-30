@@ -168,8 +168,8 @@ async function loadNewBooks() {
     const books = allBooks.length ? allBooks : await fetchSheet(CONFIG.SHEETS.BOOKS);
     // 신간 컬럼이 'Y' 또는 '신간'인 도서 필터
     const newBooks = books.filter(b => {
-      const v = (b['신간'] || '').trim().toUpperCase();
-      return v === 'Y' || v === '신간' || v === 'TRUE' || v === '✓' || v === '예';
+      const v = (b['신간'] || '').trim().toLowerCase();
+      return v === 'y' || v === 'yes' || v === '신간' || v === 'true' || v === '✓' || v === '예';
     });
     const section = document.getElementById('newBooksSection');
     const list = document.getElementById('newBooksList');
