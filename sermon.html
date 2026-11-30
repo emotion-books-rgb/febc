@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>극동방송 빛을 따라서 — 최종태 </title>
+<title>빛을 따라서 — 최종태</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -21,11 +21,27 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Noto Sans KR', sans-serif; background: var(--cream); color: var(--text-main); min-height: 100vh; }
 
-  header { background: var(--navy-deep); padding: 28px 24px 24px; text-align: center; border-bottom: 2px solid var(--gold); }
-  .broadcast-label { font-size: 12px; letter-spacing: 2px; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
+  header { background: var(--navy-deep); border-bottom: 2px solid var(--gold); }
+
+  /* FEBC 배너 */
+  .febc-banner { background: #0a1020; padding: 10px 20px; display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid rgba(200,168,107,0.2); }
+  .febc-logo { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+  .febc-freq { font-size: 13px; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 8px; }
+  .febc-freq strong { color: #fff; font-size: 15px; }
+  .freq-divider { color: var(--gold); }
+  .febc-site a { font-size: 11px; color: rgba(255,255,255,0.4); text-decoration: none; }
+  .febc-site a:hover { color: var(--gold); }
+
+  .header-main { padding: 24px 24px 20px; text-align: center; }
+  .broadcast-label { font-size: 11px; letter-spacing: 2px; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
   header h1 { font-family: 'Noto Serif KR', serif; font-size: 26px; font-weight: 700; color: #fff; }
   header h1 span { color: var(--gold-light); }
   .pastor-info { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; }
+
+  /* 하단 푸터 */
+  footer { background: #0a1020; border-top: 1px solid rgba(200,168,107,0.2); padding: 20px; text-align: center; }
+  .footer-febc { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 2; }
+  .footer-febc strong { color: var(--gold); }
 
   .search-bar { background: var(--navy); padding: 16px 24px; display: flex; gap: 10px; align-items: center; }
   .search-bar input { flex: 1; padding: 10px 14px; border: 1px solid rgba(200,168,107,0.3); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
@@ -74,9 +90,20 @@
 <body>
 
 <header>
-  <div class="broadcast-label">극동방송 · 빛을 따라서</div>
-  <h1>최종태 <span>설교</span></h1>
-  <div class="pastor-info">서대문교회</div>
+  <div class="febc-banner">
+    <div class="febc-logo">📻 FEBC 극동방송</div>
+    <div class="febc-freq">
+      <span>AM <strong>1188</strong> kHz</span>
+      <span class="freq-divider">·</span>
+      <span>FM <strong>106.9</strong> MHz</span>
+    </div>
+    <div class="febc-site"><a href="https://www.febc.net" target="_blank">www.febc.net</a></div>
+  </div>
+  <div class="header-main">
+    <div class="broadcast-label">빛을 따라서</div>
+    <h1>최종태 <span>설교</span></h1>
+    <div class="pastor-info">서대문교회</div>
+  </div>
 </header>
 
 <div class="search-bar">
@@ -100,6 +127,14 @@
     <div class="status"><div class="spinner"></div>설교 목록을 불러오는 중…</div>
   </div>
 </div>
+
+<footer>
+  <div class="footer-febc">
+    <strong>극동방송 FEBC</strong><br>
+    AM <strong>1188</strong> kHz · FM <strong>106.9</strong> MHz<br>
+    <a href="https://www.febc.net" target="_blank" style="color:rgba(255,255,255,0.3); text-decoration:none;">www.febc.net</a>
+  </div>
+</footer>
 
 <script>
 const API_KEY = 'AIzaSyCno9j0WRxZtHNtX05gGEV61VFitss43HE';
@@ -159,7 +194,6 @@ function renderGrid(videos) {
       </div>
       <div class="card-body">
         <div class="card-title">${v.title}</div>
-        <div class="card-date">${formatDate(v.date)}</div>
       </div>
     </div>
   `).join('');
