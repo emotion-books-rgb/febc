@@ -95,7 +95,11 @@
           </div>
           <div class="form-group">
             <label>도서명 <span class="required">*</span></label>
-            <input type="text" id="bookTitle" placeholder="도서명을 입력하세요">
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="bookTitle" placeholder="도서명을 입력하세요" style="flex:1;" oninput="clearBookSearch()">
+              <button type="button" class="btn btn-secondary" onclick="searchBookInfo()" id="bookSearchBtn" style="white-space:nowrap;padding:0 16px;">🔍 자동입력</button>
+            </div>
+            <div id="bookSearchResult" style="margin-top:6px;font-size:0.85rem;"></div>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -112,9 +116,9 @@
               <label>출판연도</label>
               <input type="text" id="bookYear" placeholder="2024">
             </div>
-            <div class="form-group">
+            <div class="form-group" style="display:none;">
               <label>ISBN</label>
-              <input type="text" id="bookIsbn" placeholder="9788900000000" maxlength="13">
+              <input type="text" id="bookIsbn">
             </div>
           </div>
           <div class="form-row">
@@ -179,10 +183,10 @@
                 <input type="text" id="editYear">
               </div>
             </div>
-            <div class="form-row">
+            <div class="form-row" style="display:none;">
               <div class="form-group">
                 <label>ISBN</label>
-                <input type="text" id="editIsbn" placeholder="9788900000000" maxlength="13">
+                <input type="text" id="editIsbn">
               </div>
               <div class="form-group"></div>
             </div>
@@ -274,6 +278,82 @@
     });
     // 초기 로드
     loadAdminData();
+
+    // ===== 카카오 도서 자동검색 =====
+    function clearBookSearch() {
+      document.getElementById('bookSearchResult').innerHTML = '';
+    }
+
+    async function searchBookInfo() {
+      const title = document.getElementById('bookTitle').value.trim();
+      if (!title) { alert('도서명을 먼저 입력해주세요.'); return; }
+
+      const btn = document.getElementById('bookSearchBtn');
+      const resultEl = document.getElementById('bookSearchResult');
+      btn.disabled = true;
+      btn.textContent = '검색 중...';
+      resultEl.innerHTML = '<span style="color:#888;">카카오에서 검색 중...</span>';
+
+      try {
+        const url = `${CONFIG.APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(title)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        const docs = json.data && json.data.documents;
+
+        if (!docs || docs.length === 0) {
+          resultEl.innerHTML = '<span style="color:#c0392b;">❌ 검색 결과가 없습니다. 직접 입력해주세요.</span>';
+          return;
+        }
+
+        // 검색 결과 목록 표시 (최대 3개)
+        const items = docs.slice(0, 3);
+        resultEl.innerHTML = items.map((d, i) => {
+          const year = d.datetime ? d.datetime.substring(0, 4) : '';
+          const authors = (d.authors || []).join(', ');
+          return `<div style="border:1px solid #ddd;border-radius:8px;padding:8px 12px;margin-bottom:6px;cursor:pointer;background:#fff;"
+            onclick="applyBookInfo(${i})"
+            onmouseover="this.style.background='#e8f4e8'" onmouseout="this.style.background='#fff'">
+            <strong>${d.title}</strong>
+            <span style="color:#777;font-size:0.82rem;margin-left:8px;">${authors} · ${d.publisher || ''} · ${year}</span>
+          </div>`;
+        }).join('');
+
+        // 전역 저장
+        window._kakaoSearchResults = items;
+
+      } catch(e) {
+        resultEl.innerHTML = '<span style="color:#c0392b;">❌ 검색 오류가 발생했습니다.</span>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 자동입력';
+      }
+    }
+
+    function applyBookInfo(idx) {
+      const d = window._kakaoSearchResults && window._kakaoSearchResults[idx];
+      if (!d) return;
+
+      document.getElementById('bookTitle').value = d.title || '';
+      document.getElementById('bookAuthor').value = (d.authors || []).join(', ');
+      document.getElementById('bookPublisher').value = d.publisher || '';
+      document.getElementById('bookYear').value = d.datetime ? d.datetime.substring(0, 4) : '';
+      document.getElementById('bookIsbn').value = (d.isbn || '').split(' ').pop() || '';
+
+      // 저자 첫 성 자동입력
+      const author = (d.authors || [])[0] || '';
+      if (author) {
+        document.getElementById('bookAuthorCode').value = author.charAt(0);
+        updateCallNum();
+      }
+
+      document.getElementById('bookSearchResult').innerHTML =
+        `<span style="color:#2d7a4f;">✅ "${d.title}" 정보가 자동입력 되었습니다.</span>`;
+    }
+
+    // 엔터키로도 검색
+    document.getElementById('bookTitle').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') searchBookInfo();
+    });
   </script>
 </body>
 </html>
