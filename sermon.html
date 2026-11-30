@@ -102,7 +102,7 @@
 </div>
 
 <script>
-const API_KEY = 'AIzaSyDsET9F4OJQvJXB7TU0UOLfBtsDbYpdcjs';
+const API_KEY = 'AIzaSyDrcAr5_guoVw-wo1s4Qq0Tx3bJOKwMxFQ';
 const PLAYLIST_ID = 'PLFUUVvuEiU4g';
 
 let allVideos = [];
@@ -152,7 +152,7 @@ function renderGrid(videos) {
     return;
   }
   grid.innerHTML = videos.map(v => `
-    <div class="card${v.id === currentVideoId ? ' playing' : ''}" onclick="playVideo('${v.id}')">
+    <div class="card${v.id === currentVideoId ? ' playing' : ''}" onclick="playVideo('${v.id}', this)">
       <div class="thumbnail">
         <img src="${v.thumb}" alt="" loading="lazy">
         <div class="play-overlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
