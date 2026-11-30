@@ -4,7 +4,7 @@
 
 const CONFIG = {
   SHEET_ID: '1TLzXn5xCCWaYQoe7_ylqAULPwzJA6QLVkucQQpZZSR4',
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyTixifr5YtU-1FNGc9X6eBYWOqcXGGyS8J82RBxoyqbDDSBjVBrjvdQuf0u5GqyIhVAw/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby-z_T08jon2MBkUiGmXHcp4K5k6gWqiZ3CWeLW77xPEDz1gK5xhjwBSakcr93yw8FN-g/exec',
   SHEETS: {
     BOOKS: '도서목록',
     LOANS: '대출관리',
