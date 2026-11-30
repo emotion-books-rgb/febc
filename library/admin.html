@@ -113,13 +113,19 @@
               <input type="text" id="bookYear" placeholder="2024">
             </div>
             <div class="form-group">
+              <label>ISBN</label>
+              <input type="text" id="bookIsbn" placeholder="9788900000000" maxlength="13">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
               <label>구입일</label>
               <input type="date" id="bookBuyDate">
             </div>
-          </div>
-          <div class="form-group">
-            <label>메모</label>
-            <input type="text" id="bookMemo" placeholder="기증자, 특이사항 등">
+            <div class="form-group">
+              <label>메모</label>
+              <input type="text" id="bookMemo" placeholder="기증자, 특이사항 등">
+            </div>
           </div>
           <div id="addBookMsg"></div>
           <button class="btn btn-primary" onclick="addBook()" id="addBookBtn">도서 등록</button>
@@ -172,6 +178,13 @@
                 <label>출판연도</label>
                 <input type="text" id="editYear">
               </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ISBN</label>
+                <input type="text" id="editIsbn" placeholder="9788900000000" maxlength="13">
+              </div>
+              <div class="form-group"></div>
             </div>
             <div class="form-row">
               <div class="form-group">

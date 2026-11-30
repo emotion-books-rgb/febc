@@ -258,22 +258,36 @@
       });
     }
 
-    // ===== 알라딘 책 정보 검색 (CORS 우회: Open Library 활용) =====
-    async function fetchBookInfo(title, author) {
+    // ===== 책 표지 가져오기 =====
+    async function fetchBookInfo(isbn, title, author) {
+      // 1) ISBN이 있으면 Open Library ISBN API로 바로 조회
+      if (isbn) {
+        const isbnClean = isbn.replace(/[-\s]/g, '');
+        try {
+          const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbnClean}&format=json&jscmd=data`);
+          if (res.ok) {
+            const data = await res.json();
+            const book = data[`ISBN:${isbnClean}`];
+            if (book) {
+              return {
+                cover: book.cover ? (book.cover.large || book.cover.medium || book.cover.small) : null,
+                desc: book.excerpts ? book.excerpts[0].text : null
+              };
+            }
+          }
+        } catch {}
+      }
+      // 2) ISBN 없으면 제목+저자로 검색
       try {
-        // Open Library 검색 (무료, CORS 허용)
         const q = encodeURIComponent(`${title} ${author}`.trim());
-        const res = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=1&lang=kor`);
+        const res = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=1`);
         if (!res.ok) return null;
         const data = await res.json();
         const doc = data.docs && data.docs[0];
         if (!doc) return null;
         return {
           cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : null,
-          desc: doc.first_sentence ? doc.first_sentence.value || doc.first_sentence : null,
-          pages: doc.number_of_pages_median || null,
-          year: doc.first_publish_year || null,
-          olKey: doc.key || null
+          desc: doc.first_sentence ? (doc.first_sentence.value || doc.first_sentence) : null
         };
       } catch { return null; }
     }
@@ -335,7 +349,7 @@
     }
 
     async function enrichCard(card, b) {
-      const info = await fetchBookInfo(b['도서명'], b['저자']);
+      const info = await fetchBookInfo(b['ISBN'], b['도서명'], b['저자']);
       const descEl = card.querySelector(`#desc-${b['번호']}`);
       const coverEl = card.querySelector(`#cover-${b['번호']}`);
 

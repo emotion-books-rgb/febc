@@ -480,6 +480,7 @@ async function addBook() {
     저자: author,
     출판사: document.getElementById('bookPublisher').value.trim(),
     출판연도: document.getElementById('bookYear').value.trim(),
+    ISBN: document.getElementById('bookIsbn').value.trim(),
     구입일: document.getElementById('bookBuyDate').value.replace(/-/g,''),
     메모: document.getElementById('bookMemo').value.trim(),
     상태: '대출가능',
@@ -493,7 +494,7 @@ async function addBook() {
       body: JSON.stringify(data)
     });
     document.getElementById('addBookMsg').innerHTML = '<div class="msg-success">✅ 도서가 등록되었습니다!</div>';
-    ['bookTitle','bookAuthor','bookPublisher','bookYear','bookBuyDate','bookMemo','bookAuthorCode','bookSerial'].forEach(id => {
+    ['bookTitle','bookAuthor','bookPublisher','bookYear','bookIsbn','bookBuyDate','bookMemo','bookAuthorCode','bookSerial'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
@@ -546,6 +547,7 @@ function selectEditBook(callNum) {
   document.getElementById('editAuthor').value = book['저자'] || '';
   document.getElementById('editPublisher').value = book['출판사'] || '';
   document.getElementById('editYear').value = book['출판연도'] || '';
+  document.getElementById('editIsbn').value = book['ISBN'] || '';
   document.getElementById('editMemo').value = book['메모'] || '';
 
   // 분류 선택
@@ -584,6 +586,7 @@ async function updateBook() {
     저자: document.getElementById('editAuthor').value.trim(),
     출판사: document.getElementById('editPublisher').value.trim(),
     출판연도: document.getElementById('editYear').value.trim(),
+    ISBN: document.getElementById('editIsbn').value.trim(),
     분류코드: document.getElementById('editCat').value,
     상태: document.getElementById('editStatus').value,
     메모: document.getElementById('editMemo').value.trim()
