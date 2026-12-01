@@ -72,10 +72,14 @@
   .footer-febc strong { color: var(--gold); }
   .footer-manager { margin-top: 10px; font-size: 11px; color: rgba(255,255,255,0.25); }
 
-  .search-bar { background: var(--navy); padding: 16px 24px; display: flex; gap: 10px; align-items: center; }
-  .search-bar input { flex: 1; padding: 10px 14px; border: 1px solid rgba(200,168,107,0.3); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .search-bar { background: var(--navy); padding: 12px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .search-bar input { flex: 1; min-width: 120px; padding: 10px 14px; border: 1px solid rgba(200,168,107,0.3); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
   .search-bar input::placeholder { color: rgba(255,255,255,0.4); }
   .search-bar input:focus { border-color: var(--gold); }
+  .series-select { padding: 10px 12px; border: 1px solid rgba(200,168,107,0.3); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; outline: none; cursor: pointer; transition: border-color 0.2s; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23C8A86B' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+  .series-select:focus { border-color: var(--gold); }
+  .series-select option { background: var(--navy-deep); color: #fff; }
+  .series-select.has-value { border-color: var(--gold); color: var(--gold); }
   .video-count { font-size: 12px; color: rgba(255,255,255,0.5); white-space: nowrap; }
   .tab-bar { background: var(--navy-deep); display: flex; border-top: 1px solid rgba(200,168,107,0.15); }
   .tab-btn { flex: 1; padding: 12px 10px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
@@ -172,6 +176,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 <div class="search-bar">
   <input type="text" id="searchInput" placeholder="설교 제목 검색…" oninput="filterVideos()">
+  <select class="series-select" id="seriesSelect" onchange="filterVideos()">
+    <option value="">시리즈 ▾</option>
+  </select>
   <span class="video-count" id="videoCount"></span>
 </div>
 
@@ -232,6 +239,47 @@ let currentVideoId = null;
 let currentTab = 1;
 const cache = {};
 
+// 시리즈 감지: 제목에서 시리즈명 추출
+const SERIES_MAP = [
+  { key: '십자가의 도', label: '십자가의 도' },
+  { key: '시험',        label: '시험' },
+  { key: '영적성장',    label: '영적성장' },
+  { key: '핵심가치',    label: '핵심가치' },
+  { key: '말씀대로',    label: '말씀대로' },
+  { key: '복 있는 사람',label: '복 있는 사람' },
+  { key: '복음',        label: '복음' },
+  { key: '연대기',      label: '연대기' },
+];
+
+function detectSeries(title) {
+  for (const s of SERIES_MAP) {
+    if (title.includes(s.key)) return s.label;
+  }
+  return null;
+}
+
+function populateSeriesDropdown(videos) {
+  const sel = document.getElementById('seriesSelect');
+  // 현재 탭에 있는 시리즈만 추출
+  const found = new Set();
+  for (const v of videos) {
+    const s = detectSeries(v.title);
+    if (s) found.add(s);
+  }
+  // 순서 유지 (SERIES_MAP 순)
+  const ordered = SERIES_MAP.filter(s => found.has(s.label));
+  // 옵션 재구성
+  sel.innerHTML = '<option value="">시리즈 ▾</option>';
+  for (const s of ordered) {
+    const opt = document.createElement('option');
+    opt.value = s.label;
+    opt.textContent = s.label;
+    sel.appendChild(opt);
+  }
+  // 탭1에선 숨김 (시리즈 없음)
+  sel.style.display = ordered.length ? '' : 'none';
+}
+
 async function fetchAllVideos(playlistId) {
   if (cache[playlistId]) return cache[playlistId];
   let videos = [];
@@ -269,12 +317,15 @@ async function switchTab(tab) {
   document.getElementById('tab1').className = 'tab-btn' + (tab === 1 ? ' active' : '');
   document.getElementById('tab2').className = 'tab-btn' + (tab === 2 ? ' active' : '');
   document.getElementById('searchInput').value = '';
+  document.getElementById('seriesSelect').value = '';
+  document.getElementById('seriesSelect').className = 'series-select';
   document.getElementById('grid').innerHTML = '<div class="status"><div class="spinner"></div>설교 목록을 불러오는 중…</div>';
   document.getElementById('featuredSection').style.display = 'none';
   document.getElementById('listLabel').style.display = 'none';
   closePlayer();
   const videos = await fetchAllVideos(PLAYLISTS[tab]);
   allVideos = videos;
+  populateSeriesDropdown(videos);
   renderFeatured(videos[0]);
   renderGrid(videos.slice(1));
   document.getElementById('videoCount').textContent = videos.length + '편';
@@ -283,6 +334,7 @@ async function switchTab(tab) {
 async function loadInitial() {
   const videos = await fetchAllVideos(PLAYLISTS[1]);
   allVideos = videos;
+  populateSeriesDropdown(videos);
   renderFeatured(videos[0]);
   renderGrid(videos.slice(1));
   document.getElementById('videoCount').textContent = videos.length + '편';
@@ -334,14 +386,23 @@ function playVideo(id) {
   document.getElementById('playerSection').classList.add('active');
   document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth' });
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const filtered = q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos;
+  const series = document.getElementById('seriesSelect').value;
+  let filtered = allVideos;
+  if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
+  if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   renderFeatured(filtered[0]);
   renderGrid(filtered.slice(1));
 }
 
 function filterVideos() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const filtered = q ? allVideos.filter(v => v.title.toLowerCase().includes(q)) : allVideos;
+  const sel = document.getElementById('seriesSelect');
+  const series = sel.value;
+  // 드롭다운 강조
+  sel.className = 'series-select' + (series ? ' has-value' : '');
+  let filtered = allVideos;
+  if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
+  if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   document.getElementById('videoCount').textContent = filtered.length + '편';
   renderFeatured(filtered[0]);
   renderGrid(filtered.slice(1));
@@ -351,8 +412,13 @@ function closePlayer() {
   document.getElementById('playerSection').classList.remove('active');
   document.getElementById('ytPlayer').src = '';
   currentVideoId = null;
-  renderFeatured(allVideos[0]);
-  renderGrid(allVideos.slice(1));
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const series = document.getElementById('seriesSelect').value;
+  let filtered = allVideos;
+  if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
+  if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
+  renderFeatured(filtered[0]);
+  renderGrid(filtered.slice(1));
 }
 
 loadInitial();
