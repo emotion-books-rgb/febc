@@ -258,11 +258,12 @@ function detectSeries(title) {
   return null;
 }
 
-function populateSeriesDropdown(videos) {
+function populateSeriesDropdown(allBothVideos) {
   const sel = document.getElementById('seriesSelect');
-  // 현재 탭에 있는 시리즈만 추출
+  const prevValue = sel.value;
+  // 양쪽 플레이리스트 전체에서 시리즈 추출
   const found = new Set();
-  for (const v of videos) {
+  for (const v of allBothVideos) {
     const s = detectSeries(v.title);
     if (s) found.add(s);
   }
@@ -273,11 +274,12 @@ function populateSeriesDropdown(videos) {
   for (const s of ordered) {
     const opt = document.createElement('option');
     opt.value = s.label;
-    opt.textContent = s.label;
+    opt.textContent = s.label === '연대기' ? '연대기 (전체)' : s.label;
     sel.appendChild(opt);
   }
-  // 탭1에선 숨김 (시리즈 없음)
-  sel.style.display = ordered.length ? '' : 'none';
+  sel.style.display = '';
+  // 이전 선택 복원
+  if (prevValue) sel.value = prevValue;
 }
 
 async function fetchAllVideos(playlistId) {
@@ -323,21 +325,29 @@ async function switchTab(tab) {
   document.getElementById('featuredSection').style.display = 'none';
   document.getElementById('listLabel').style.display = 'none';
   closePlayer();
-  const videos = await fetchAllVideos(PLAYLISTS[tab]);
-  allVideos = videos;
-  populateSeriesDropdown(videos);
-  renderFeatured(videos[0]);
-  renderGrid(videos.slice(1));
-  document.getElementById('videoCount').textContent = videos.length + '편';
+  // 두 플레이리스트 모두 미리 로드해서 드롭다운에 반영
+  const [v1, v2] = await Promise.all([
+    fetchAllVideos(PLAYLISTS[1]),
+    fetchAllVideos(PLAYLISTS[2])
+  ]);
+  const allBoth = [...v1, ...v2];
+  allVideos = tab === 1 ? v1 : v2;
+  populateSeriesDropdown(allBoth);
+  renderFeatured(allVideos[0]);
+  renderGrid(allVideos.slice(1));
+  document.getElementById('videoCount').textContent = allVideos.length + '편';
 }
 
 async function loadInitial() {
-  const videos = await fetchAllVideos(PLAYLISTS[1]);
-  allVideos = videos;
-  populateSeriesDropdown(videos);
-  renderFeatured(videos[0]);
-  renderGrid(videos.slice(1));
-  document.getElementById('videoCount').textContent = videos.length + '편';
+  const [v1, v2] = await Promise.all([
+    fetchAllVideos(PLAYLISTS[1]),
+    fetchAllVideos(PLAYLISTS[2])
+  ]);
+  allVideos = v1;
+  populateSeriesDropdown([...v1, ...v2]);
+  renderFeatured(v1[0]);
+  renderGrid(v1.slice(1));
+  document.getElementById('videoCount').textContent = v1.length + '편';
 }
 
 function renderFeatured(v) {
@@ -376,8 +386,11 @@ function renderGrid(videos) {
   `).join('');
 }
 
-function playVideo(id) {
-  const video = allVideos.find(v => v.id === id);
+async function playVideo(id) {
+  // 연대기 합본에서도 찾을 수 있도록
+  const series = document.getElementById('seriesSelect').value;
+  const base = await getFilterBase(series);
+  const video = base.find(v => v.id === id) || allVideos.find(v => v.id === id);
   if (!video) return;
   currentVideoId = id;
   document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${id}?autoplay=1`;
@@ -386,21 +399,51 @@ function playVideo(id) {
   document.getElementById('playerSection').classList.add('active');
   document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth' });
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const series = document.getElementById('seriesSelect').value;
-  let filtered = allVideos;
+  let filtered = base;
   if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
   if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   renderFeatured(filtered[0]);
   renderGrid(filtered.slice(1));
 }
 
-function filterVideos() {
+async function getFilterBase(series) {
+  if (!series) return allVideos;
+  // 연대기: 양쪽 플레이리스트 합치기 (과거순 → 최신)
+  if (series === '연대기') {
+    const [v1, v2] = await Promise.all([
+      fetchAllVideos(PLAYLISTS[1]),
+      fetchAllVideos(PLAYLISTS[2])
+    ]);
+    const seen = new Set();
+    const merged = [];
+    for (const v of [...v2, ...v1]) {
+      if (!seen.has(v.id) && detectSeries(v.title) === '연대기') {
+        seen.add(v.id);
+        merged.push(v);
+      }
+    }
+    return merged;
+  }
+  // 나머지 시리즈: 양쪽에서 해당 시리즈 영상 모두 모아 반환
+  const [v1, v2] = await Promise.all([
+    fetchAllVideos(PLAYLISTS[1]),
+    fetchAllVideos(PLAYLISTS[2])
+  ]);
+  const seen = new Set();
+  const merged = [];
+  for (const v of [...v2, ...v1]) {
+    if (!seen.has(v.id)) { seen.add(v.id); merged.push(v); }
+  }
+  return merged;
+}
+
+async function filterVideos() {
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const sel = document.getElementById('seriesSelect');
   const series = sel.value;
-  // 드롭다운 강조
   sel.className = 'series-select' + (series ? ' has-value' : '');
-  let filtered = allVideos;
+  let base = await getFilterBase(series);
+  let filtered = base;
   if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
   if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   document.getElementById('videoCount').textContent = filtered.length + '편';
@@ -408,13 +451,14 @@ function filterVideos() {
   renderGrid(filtered.slice(1));
 }
 
-function closePlayer() {
+async function closePlayer() {
   document.getElementById('playerSection').classList.remove('active');
   document.getElementById('ytPlayer').src = '';
   currentVideoId = null;
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const series = document.getElementById('seriesSelect').value;
-  let filtered = allVideos;
+  const base = await getFilterBase(series);
+  let filtered = base;
   if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
   if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   renderFeatured(filtered[0]);
