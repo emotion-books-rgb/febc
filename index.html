@@ -408,7 +408,7 @@ async function playVideo(id) {
 
 async function getFilterBase(series) {
   if (!series) return allVideos;
-  // 연대기: 양쪽 플레이리스트 합치기 (과거순 → 최신)
+  // 연대기: 양쪽 플레이리스트 합치기 → 연대기 번호 순 정렬
   if (series === '연대기') {
     const [v1, v2] = await Promise.all([
       fetchAllVideos(PLAYLISTS[1]),
@@ -416,12 +416,18 @@ async function getFilterBase(series) {
     ]);
     const seen = new Set();
     const merged = [];
-    for (const v of [...v2, ...v1]) {
+    for (const v of [...v1, ...v2]) {
       if (!seen.has(v.id) && detectSeries(v.title) === '연대기') {
         seen.add(v.id);
         merged.push(v);
       }
     }
+    // 제목에서 "연대기N" 번호 추출해 오름차순 정렬
+    merged.sort((a, b) => {
+      const numA = parseInt((a.title.match(/연대기(\d+)/) || [])[1] || 0);
+      const numB = parseInt((b.title.match(/연대기(\d+)/) || [])[1] || 0);
+      return numA - numB;
+    });
     return merged;
   }
   // 나머지 시리즈: 양쪽에서 해당 시리즈 영상 모두 모아 반환
