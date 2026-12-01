@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>극동방송 (빛을 따라서) 최종태 | 서대문교회</title>
-<meta name="description" content="극동방송 빛을 따라서 — 최종태 설교 모음 (서대문교회)">
+<title>빛을 따라서 — 최종태 | 서대문교회</title>
+<meta name="description" content="극동방송 빛을 따라서 — 최종태 목사 설교 모음 (서대문교회)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://febc.schurch.kr">
 <meta property="og:title" content="극동방송 (빛을 따라서) 최종태 설교">
@@ -77,6 +77,10 @@
   .search-bar input::placeholder { color: rgba(255,255,255,0.4); }
   .search-bar input:focus { border-color: var(--gold); }
   .video-count { font-size: 12px; color: rgba(255,255,255,0.5); white-space: nowrap; }
+  .tab-bar { background: var(--navy-deep); display: flex; border-top: 1px solid rgba(200,168,107,0.15); }
+  .tab-btn { flex: 1; padding: 12px 10px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 500; }
+  .tab-btn:hover { color: rgba(255,255,255,0.8); }
 
   .player-section { background: var(--navy-deep); display: none; }
   .player-section.active { display: block; }
@@ -162,6 +166,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </header>
 
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab1" onclick="switchTab(1)">📺 최신 설교</button>
+  <button class="tab-btn" id="tab2" onclick="switchTab(2)">🕐 지난 영상 보기</button>
+</div>
 <div class="search-bar">
   <input type="text" id="searchInput" placeholder="설교 제목 검색…" oninput="filterVideos()">
   <span class="video-count" id="videoCount"></span>
@@ -214,17 +222,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script>
 const API_KEY = 'AIzaSyCno9j0WRxZtHNtX05gGEV61VFitss43HE';
-const PLAYLIST_ID = 'PLFUUVvuEiU4g';
+const PLAYLISTS = {
+  1: 'PLFUUVvuEiU4g',
+  2: 'PLrXjhLhkfyV40ltIlh305JYdXMXAPGZ8b'
+};
 
 let allVideos = [];
 let currentVideoId = null;
+let currentTab = 1;
+const cache = {};
 
-async function fetchAllVideos() {
+async function fetchAllVideos(playlistId) {
+  if (cache[playlistId]) return cache[playlistId];
   let videos = [];
   let pageToken = '';
   try {
     do {
-      const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${PLAYLIST_ID}&key=${API_KEY}${pageToken ? '&pageToken=' + pageToken : ''}`;
+      const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${playlistId}&key=${API_KEY}${pageToken ? '&pageToken=' + pageToken : ''}`;
       const res = await fetch(url);
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
@@ -244,8 +258,30 @@ async function fetchAllVideos() {
     } while (pageToken);
   } catch(e) {
     document.getElementById('grid').innerHTML = `<div class="status">❌ 불러오기 실패: ${e.message}</div>`;
-    return;
+    return [];
   }
+  cache[playlistId] = videos;
+  return videos;
+}
+
+async function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab1').className = 'tab-btn' + (tab === 1 ? ' active' : '');
+  document.getElementById('tab2').className = 'tab-btn' + (tab === 2 ? ' active' : '');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('grid').innerHTML = '<div class="status"><div class="spinner"></div>설교 목록을 불러오는 중…</div>';
+  document.getElementById('featuredSection').style.display = 'none';
+  document.getElementById('listLabel').style.display = 'none';
+  closePlayer();
+  const videos = await fetchAllVideos(PLAYLISTS[tab]);
+  allVideos = videos;
+  renderFeatured(videos[0]);
+  renderGrid(videos.slice(1));
+  document.getElementById('videoCount').textContent = videos.length + '편';
+}
+
+async function loadInitial() {
+  const videos = await fetchAllVideos(PLAYLISTS[1]);
   allVideos = videos;
   renderFeatured(videos[0]);
   renderGrid(videos.slice(1));
@@ -319,7 +355,7 @@ function closePlayer() {
   renderGrid(allVideos.slice(1));
 }
 
-fetchAllVideos();
+loadInitial();
 </script>
 </body>
 </html>
