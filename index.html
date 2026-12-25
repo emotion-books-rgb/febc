@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>빛을 따라서 — 최종태 | 서대문교회</title>
 <meta name="description" content="극동방송 빛을 따라서 — 최종태 목사 설교 모음 (서대문교회)">
 <meta property="og:type" content="website">
@@ -157,6 +157,29 @@
   .install-help a { color: var(--navy); font-weight: 500; }
   [hidden] { display: none !important; }
 
+  /* 하단 메뉴 */
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; background: var(--navy-deep); border-top: 2px solid var(--gold); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .bottom-nav button { flex: 1; max-width: 160px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: none; background: none; color: rgba(255,255,255,0.8); font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .bottom-nav button.on { color: var(--gold-light); }
+  .bottom-nav svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 주제 고르기 */
+  .topic-name { font-family: 'Noto Serif KR', serif; font-size: 23px; font-weight: 700; letter-spacing: 0; color: var(--text-main); }
+  .topics { width: 100%; max-width: 560px; max-height: 85vh; margin: auto auto 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px)); border: none; border-radius: 16px 16px 0 0; background: var(--cream); color: var(--text-main); overflow-y: auto; }
+  .topics::backdrop { background: rgba(10,16,32,0.6); }
+  .topics-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .topics-head h2 { font-family: 'Noto Serif KR', serif; font-size: 21px; }
+  .topics-head button { min-width: 48px; min-height: 44px; border: none; background: none; color: var(--text-sub); font-family: 'Noto Sans KR', sans-serif; font-size: 16px; cursor: pointer; }
+  .topic-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .topic-list button { min-height: 66px; padding: 10px 14px; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 10px; color: var(--text-main); font-family: 'Noto Sans KR', sans-serif; font-size: 17px; font-weight: 500; line-height: 1.35; word-break: keep-all; cursor: pointer; }
+  .topic-list button span { display: block; font-size: 14px; font-weight: 400; color: var(--text-sub); }
+  .topic-list button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .topic-list button.on span { color: var(--gold-light); }
+  .topic-list .wide { grid-column: 1 / -1; }
+  .topic-list p { grid-column: 1 / -1; padding: 24px 0; text-align: center; font-size: 16px; line-height: 1.7; color: var(--text-sub); }
+  .bottom-nav button:focus-visible, .topics button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+
   .status { text-align: center; padding: 60px 20px; color: var(--text-sub); font-size: 14px; grid-column: 1 / -1; }
   .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -237,14 +260,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- 최신 설교 큰 카드 -->
 <div class="featured-section" id="featuredSection" style="display:none;">
-  <div class="section-label">최신 설교</div>
+  <div class="section-label" id="featuredLabel">최신 설교</div>
   <div class="featured-card" id="featuredCard">
     <div class="featured-thumb">
       <img id="featuredThumb" src="" alt="">
       <div class="featured-overlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
     </div>
     <div class="featured-body">
-      <div class="featured-badge">최신</div>
+      <div class="featured-badge" id="featuredBadge">최신</div>
       <div class="featured-title" id="featuredTitle"></div>
     </div>
   </div>
@@ -259,7 +282,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <!-- 처음 오신 분 -->
-<div class="welcome">
+<div class="welcome" id="welcome">
   <div class="welcome-box">
     <h2>교회에 한번 와보고 싶으신가요?</h2>
     <p>처음 오시는 분도 환영합니다.</p>
@@ -305,6 +328,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
+<nav class="bottom-nav" aria-label="하단 메뉴">
+  <button type="button" id="navHome" class="on" onclick="goHome()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>홈</button>
+  <button type="button" id="navTopics" onclick="openTopics()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>주제별</button>
+  <button type="button" onclick="goSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>검색</button>
+  <button type="button" onclick="document.getElementById('welcome').scrollIntoView({ behavior: 'smooth' })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 00-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>교회 안내</button>
+</nav>
+
+<dialog class="topics" id="topics" aria-labelledby="topicsTitle">
+  <div class="topics-head">
+    <h2 id="topicsTitle">주제별 설교</h2>
+    <button type="button" onclick="document.getElementById('topics').close()">닫기</button>
+  </div>
+  <div class="topic-list" id="topicList"></div>
+</dialog>
+
 <script>
 const API_KEY = 'AIzaSyCno9j0WRxZtHNtX05gGEV61VFitss43HE';
 const PLAYLISTS = {
@@ -342,6 +380,9 @@ function detectSeries(title) {
   return null;
 }
 
+const OTHER = '그 밖의 설교';
+function topicOf(v) { return detectSeries(v.title) || OTHER; }
+
 function populateSeriesDropdown(allBothVideos) {
   const sel = document.getElementById('seriesSelect');
   const prevValue = sel.value;
@@ -361,6 +402,7 @@ function populateSeriesDropdown(allBothVideos) {
     opt.textContent = s.label === '연대기' ? '연대기 (전체)' : s.label;
     sel.appendChild(opt);
   }
+  if (allBothVideos.some(v => topicOf(v) === OTHER)) sel.add(new Option(OTHER, OTHER));
   sel.style.display = '';
   // 이전 선택 복원
   if (prevValue) sel.value = prevValue;
@@ -462,6 +504,18 @@ async function loadInitial() {
 }
 
 function renderFeatured(v) {
+  const topic = document.getElementById('seriesSelect').value;
+  const searching = document.getElementById('searchInput').value.trim();
+  document.getElementById('featuredLabel').textContent = topic || (searching ? '검색 결과' : currentTab === 1 ? '최신 설교' : '지난 설교');
+  document.getElementById('featuredLabel').classList.toggle('topic-name', !!topic);
+  document.getElementById('listLabel').textContent = topic || searching ? '이어서 보기' : '전체 설교';
+  document.getElementById('featuredBadge').hidden = !!(topic || searching || currentTab !== 1);
+  document.getElementById('navTopics').classList.toggle('on', !!topic);
+  document.getElementById('navHome').classList.toggle('on', !topic);
+  if (!v) {
+    document.getElementById('featuredSection').style.display = 'none';
+    document.getElementById('listLabel').style.display = 'none';
+  }
   if (!v) return;
   const sec = document.getElementById('featuredSection');
   const card = document.getElementById('featuredCard');
@@ -517,7 +571,7 @@ async function playVideo(id, shared) {
   history.replaceState(null, '', '?v=' + id);
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   let filtered = base;
-  if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
+  if (series) filtered = filtered.filter(v => topicOf(v) === series);
   if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   renderFeatured(filtered[0]);
   renderGrid(filtered.slice(1));
@@ -567,7 +621,7 @@ async function filterVideos() {
   sel.className = 'series-select' + (series ? ' has-value' : '');
   let base = await getFilterBase(series);
   let filtered = base;
-  if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
+  if (series) filtered = filtered.filter(v => topicOf(v) === series);
   if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   document.getElementById('videoCount').textContent = filtered.length + '편';
   renderFeatured(filtered[0]);
@@ -583,10 +637,57 @@ async function closePlayer() {
   const series = document.getElementById('seriesSelect').value;
   const base = await getFilterBase(series);
   let filtered = base;
-  if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
+  if (series) filtered = filtered.filter(v => topicOf(v) === series);
   if (q)      filtered = filtered.filter(v => v.title.toLowerCase().includes(q));
   renderFeatured(filtered[0]);
   renderGrid(filtered.slice(1));
+}
+
+// 하단 메뉴
+function openTopics() {
+  const list = document.getElementById('topicList');
+  const now = document.getElementById('seriesSelect').value;
+  const seen = {};
+  Object.values(cache).flat().forEach(v => { seen[v.id] = v; });
+  const videos = Object.values(seen);
+  if (!videos.length) {
+    list.innerHTML = '<p>' + (loadError || '설교 목록을 불러오는 중입니다.<br>잠시 뒤 다시 눌러 주세요.') + '</p>';
+  } else {
+    const count = {};
+    videos.forEach(v => { count[topicOf(v)] = (count[topicOf(v)] || 0) + 1; });
+    list.innerHTML = '';
+    [...SERIES_MAP.map(s => s.label), OTHER].filter(t => count[t]).forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = (t === now ? 'on' : '') + (t === OTHER ? ' wide' : '');
+      b.textContent = t;
+      const n = document.createElement('span');
+      n.textContent = count[t] + '편';
+      b.appendChild(n);
+      b.onclick = () => pickTopic(t);
+      list.appendChild(b);
+    });
+  }
+  document.getElementById('topics').showModal();
+}
+async function pickTopic(topic) {
+  document.getElementById('topics').close();
+  document.getElementById('searchInput').value = '';
+  document.getElementById('seriesSelect').value = topic;
+  await filterVideos();
+  document.getElementById('featuredSection').scrollIntoView({ behavior: 'smooth' });
+}
+document.getElementById('topics').addEventListener('click', e => {
+  if (e.target.id === 'topics') e.target.close();
+});
+async function goHome() {
+  await switchTab(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goSearch() {
+  const input = document.getElementById('searchInput');
+  input.focus({ preventScroll: true });
+  input.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function shareSermon() {
