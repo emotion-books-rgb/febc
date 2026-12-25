@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>앱 설치하기 — 빛을 따라서</title>
+<meta name="description" content="극동방송 빛을 따라서 설교를 휴대폰 홈 화면에서 바로 들으세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://febc.schurch.kr/install.html">
+<meta property="og:title" content="빛을 따라서 — 앱 설치하기">
+<meta property="og:description" content="최종태 설교를 휴대폰 홈 화면에서 바로 들으세요.">
+<meta property="og:image" content="https://febc.schurch.kr/icon-512.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="빛을 따라서">
+<meta name="theme-color" content="#0F1A30">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A2744;
+    --navy-deep: #0F1A30;
+    --gold: #C8A86B;
+    --gold-light: #E2C98A;
+    --cream: #F5F0E8;
+    --text-main: #1A2744;
+    --text-sub: #5a6a8a;
+    --border: #E2DDD5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--cream); color: var(--text-main); min-height: 100vh; }
+  header { background: var(--navy-deep); border-bottom: 2px solid var(--gold); padding: 32px 20px 28px; text-align: center; }
+  header img { width: 84px; height: 84px; border-radius: 19px; border: 1px solid rgba(226,201,138,0.45); }
+  header h1 { margin-top: 14px; font-family: 'Noto Serif KR', serif; font-size: 27px; color: #fff; }
+  header p { margin-top: 6px; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.8); word-break: keep-all; }
+  .content { max-width: 620px; margin: 0 auto; padding: 32px 16px 64px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 24px 20px; margin-bottom: 20px; }
+  .card h2 { font-family: 'Noto Serif KR', serif; font-size: 21px; color: var(--navy); margin-bottom: 6px; }
+  .card .with { font-size: 15px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.6; }
+  .steps { list-style: none; counter-reset: n; }
+  .steps li { counter-increment: n; position: relative; padding: 0 0 20px 46px; font-size: 18px; line-height: 1.6; word-break: keep-all; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 17px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+  .steps small { display: block; font-size: 15px; color: var(--text-sub); }
+  .key { display: inline-flex; align-items: center; justify-content: center; vertical-align: -9px; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); }
+  .key svg { width: 20px; height: 20px; fill: none; stroke: #1769d2; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .key.dots svg { fill: #333; stroke: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--cream); font-size: 17px; font-weight: 500; }
+  .row svg { width: 22px; height: 22px; fill: none; stroke: #333; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; font: 500 19px 'Noto Sans KR', sans-serif; text-decoration: none; cursor: pointer; }
+  .finish { display: flex; align-items: center; gap: 16px; }
+  .finish img { width: 72px; height: 72px; border-radius: 16px; border: 1px solid var(--border); flex: none; }
+  .finish p { font-size: 17px; line-height: 1.6; word-break: keep-all; }
+  .other { text-align: center; font-size: 16px; }
+  .other button { min-height: 48px; padding: 0 10px; background: none; border: 0; color: var(--navy); font: 500 16px 'Noto Sans KR', sans-serif; text-decoration: underline; cursor: pointer; }
+  .listen { display: flex; align-items: center; justify-content: center; min-height: 54px; border: 1px solid var(--navy); border-radius: 10px; color: var(--navy); font-size: 18px; font-weight: 500; text-decoration: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon-192.png" alt="">
+  <h1>빛을 따라서</h1>
+  <p>최종태 설교를 휴대폰 홈 화면에서 바로 들으세요</p>
+</header>
+
+<div class="content">
+
+  <div class="card" id="done" hidden>
+    <h2>이미 앱으로 보고 계십니다</h2>
+    <p class="with" style="margin-bottom:0;">설치가 끝났으니 더 하실 일이 없습니다.</p>
+  </div>
+
+  <div class="card" id="kakao" hidden>
+    <h2>먼저 인터넷 앱으로 열어 주세요</h2>
+    <p class="with">카카오톡 안에서는 앱을 설치할 수 없습니다.</p>
+    <a class="btn" href="kakaotalk://web/openExternal?url=https%3A%2F%2Ffebc.schurch.kr%2Finstall.html">인터넷 앱으로 열기</a>
+  </div>
+
+  <div class="card" id="oneTap" hidden>
+    <h2>바로 설치하기</h2>
+    <p class="with">버튼을 누른 뒤 “설치”를 눌러 주세요.</p>
+    <button class="btn" type="button" id="installBtn">앱 설치</button>
+  </div>
+
+  <div class="card" id="ios">
+    <h2>아이폰</h2>
+    <p class="with">사파리(Safari)로 이 페이지를 열고 따라 하세요.</p>
+    <ol class="steps">
+      <li>공유 버튼 <span class="key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M8 10H5.500v11h13V10H16"/></svg></span> 을 누릅니다.<small>안 보이면 ··· 버튼을 먼저 누르세요.</small></li>
+      <li>목록을 올려 아래 항목을 누릅니다.<div class="row"><span>홈 화면에 추가</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></div><small>안 보이면 “더 보기”를 누르세요.</small></li>
+      <li>오른쪽 위의 “추가”를 누릅니다.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="android">
+    <h2>갤럭시 · 안드로이드</h2>
+    <p class="with">크롬(Chrome)으로 이 페이지를 열고 따라 하세요.</p>
+    <ol class="steps">
+      <li>오른쪽 위의 <span class="key dots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> 버튼을 누릅니다.</li>
+      <li>아래 항목을 누릅니다.<div class="row"><span>홈 화면에 추가</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></div><small>“앱 설치”라고 나오기도 합니다.</small></li>
+      <li>“설치”를 누릅니다.</li>
+    </ol>
+  </div>
+
+  <p class="other" id="other" hidden><button type="button" id="showAll">다른 휴대폰 설치 방법 보기</button></p>
+
+  <div class="card finish">
+    <img src="/icon-192.png" alt="빛을 따라서 앱 아이콘">
+    <p>홈 화면에 이 그림이 생기면 설치가 끝난 것입니다.</p>
+  </div>
+
+  <a class="listen" href="/">설교 들으러 가기</a>
+
+</div>
+
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var $ = function (id) { return document.getElementById(id); };
+  var isIOS = /iPhone|iPad|iPod/i.test(ua), isAndroid = /Android/i.test(ua);
+  var isApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  function only(id) {
+    ['ios', 'android'].forEach(function (x) { $(x).hidden = x !== id; });
+    $('other').hidden = false;
+  }
+  if (isIOS) only('ios');
+  else if (isAndroid) only('android');
+  if (/KAKAOTALK/i.test(ua)) $('kakao').hidden = false;
+  if (isApp) { $('done').hidden = false; $('ios').hidden = $('android').hidden = true; $('other').hidden = true; }
+
+  $('showAll').onclick = function () { $('ios').hidden = $('android').hidden = false; $('other').hidden = true; };
+  var installEvent = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvent = e; $('oneTap').hidden = false; });
+  window.addEventListener('appinstalled', function () { $('oneTap').hidden = true; });
+  $('installBtn').onclick = function () {
+    if (!installEvent) return;
+    installEvent.prompt();
+    installEvent = null;
+    $('oneTap').hidden = true;
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
+})();
+</script>
+</body>
+</html>

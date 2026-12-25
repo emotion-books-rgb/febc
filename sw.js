@@ -13,7 +13,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // 공유 링크(?v=...)는 모두 같은 페이지이므로 한 벌만 저장
-  const key = req.mode === 'navigate' ? '/' : req;
+  const path = new URL(req.url).pathname;
+  const key = path === '/' || path === '/index.html' ? '/' : path;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
