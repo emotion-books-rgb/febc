@@ -29,6 +29,11 @@
 <!-- End Google Tag Manager -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="빛을 따라서">
+<meta name="theme-color" content="#0F1A30">
 <style>
   :root {
     --navy: #1A2744;
@@ -128,6 +133,30 @@
   .card-body { padding: 12px 14px 14px; }
   .card-title { font-family: 'Noto Serif KR', serif; font-size: 13.5px; font-weight: 600; color: var(--text-main); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+  /* 설교 전하기 */
+  .share-row { padding: 0 20px 16px; background: var(--navy); }
+  .share-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; border: none; border-radius: 8px; background: var(--gold-light); color: var(--navy-deep); font-family: 'Noto Sans KR', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; }
+  .share-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .share-msg { font-size: 14px; line-height: 1.6; color: #fff; text-align: center; }
+  .share-msg:not(:empty) { padding-top: 10px; }
+
+  /* 처음 들으신다면 (추천 설교) */
+  .starter-section { max-width: 900px; margin: 0 auto; padding: 24px 16px 4px; }
+  .starter-section h2 { font-family: 'Noto Serif KR', serif; font-size: 20px; margin-bottom: 12px; }
+
+  /* 처음 오신 분 · 홈 화면에 추가 */
+  .welcome { max-width: 900px; margin: 0 auto; padding: 12px 16px 36px; }
+  .welcome-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 24px 20px; text-align: center; }
+  .welcome-box h2 { font-family: 'Noto Serif KR', serif; font-size: 20px; line-height: 1.5; word-break: keep-all; }
+  .welcome-box p { margin-top: 6px; font-size: 16px; line-height: 1.7; color: var(--text-sub); word-break: keep-all; }
+  .welcome-links { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+  .welcome-links a { flex: 1; max-width: 220px; min-height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--navy); border-radius: 8px; color: var(--navy); font-size: 16px; font-weight: 500; text-decoration: none; }
+  .install { margin-top: 14px; text-align: center; }
+  .install-btn { min-height: 48px; padding: 0 12px; border: none; background: none; color: var(--text-sub); font-family: 'Noto Sans KR', sans-serif; font-size: 15px; text-decoration: underline; cursor: pointer; }
+  .install-help { max-width: 420px; margin: 4px auto 0; padding: 16px 18px; background: #fff; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; line-height: 1.8; text-align: left; word-break: keep-all; }
+  .install-help a { color: var(--navy); font-weight: 500; }
+  [hidden] { display: none !important; }
+
   .status { text-align: center; padding: 60px 20px; color: var(--text-sub); font-size: 14px; grid-column: 1 / -1; }
   .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -190,7 +219,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="player-title" id="playerTitle"></div>
     <div class="player-date" id="playerDate"></div>
   </div>
+  <div class="share-row">
+    <button type="button" class="share-btn" onclick="shareSermon()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l7 3 3 7z"/><path d="M21 4L10 14"/></svg>
+      이 설교 전하기
+    </button>
+    <div class="share-msg" id="shareMsg" role="status"></div>
+  </div>
   <button class="close-player" onclick="closePlayer()">▲ 닫기</button>
+</div>
+
+<!-- 처음 들으신다면: 아래 STARTERS에 추천 설교를 넣으면 나타남 -->
+<div class="starter-section" id="starterSection" hidden>
+  <h2>처음 들으신다면</h2>
+  <div class="grid" id="starterGrid"></div>
 </div>
 
 <!-- 최신 설교 큰 카드 -->
@@ -213,6 +255,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="section-label" id="listLabel" style="display:none;">전체 설교</div>
   <div class="grid" id="grid">
     <div class="status"><div class="spinner"></div>설교 목록을 불러오는 중…</div>
+  </div>
+</div>
+
+<!-- 처음 오신 분 -->
+<div class="welcome">
+  <div class="welcome-box">
+    <h2>교회에 한번 와보고 싶으신가요?</h2>
+    <p>처음 오시는 분도 환영합니다.</p>
+    <div class="welcome-links">
+      <a href="https://schurch.kr/worship.html" target="_blank" rel="noopener">예배 시간</a>
+      <a href="https://schurch.kr/location.html" target="_blank" rel="noopener">오시는 길</a>
+    </div>
+  </div>
+  <div class="install" id="installBox">
+    <button type="button" class="install-btn" onclick="installApp()">휴대폰 홈 화면에 추가하기</button>
+    <div class="install-help" id="installHelp" hidden></div>
   </div>
 </div>
 
@@ -254,9 +312,15 @@ const PLAYLISTS = {
   2: 'PLrXjhLhkfyV40ltIlh305JYdXMXAPGZ8b'
 };
 
+// 처음 듣는 분께 권할 설교. 유튜브 주소나 영상 ID를 넣으면 "처음 들으신다면"에 나옵니다.
+// 예: 'https://youtu.be/영상ID',
+const STARTERS = [
+];
+
 let allVideos = [];
 let currentVideoId = null;
 let currentTab = 1;
+let loadError = '';
 const cache = {};
 
 // 시리즈 감지: 제목에서 시리즈명 추출
@@ -327,7 +391,10 @@ async function fetchAllVideos(playlistId) {
       pageToken = data.nextPageToken || '';
     } while (pageToken);
   } catch(e) {
-    document.getElementById('grid').innerHTML = `<div class="status">❌ 불러오기 실패: ${e.message}</div>`;
+    loadError = navigator.onLine
+      ? '설교 목록을 불러오지 못했습니다.<br>잠시 뒤 다시 열어 주세요.'
+      : '인터넷 연결이 없습니다.<br>연결을 확인한 뒤 다시 열어 주세요.';
+    console.error('불러오기 실패:', e.message);
     return [];
   }
   cache[playlistId] = videos;
@@ -358,7 +425,29 @@ async function switchTab(tab) {
   document.getElementById('videoCount').textContent = allVideos.length + '편';
 }
 
+function videoIdOf(text) {
+  const m = String(text).match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/|^)([\w-]{11})(?![\w-])/);
+  return m ? m[1] : '';
+}
+
+function renderStarters(videos) {
+  const list = STARTERS.map(s => videos.find(v => v.id === videoIdOf(s))).filter(Boolean);
+  if (!list.length) return;
+  document.getElementById('starterGrid').innerHTML = list.map(cardHtml).join('');
+  document.getElementById('starterSection').hidden = false;
+}
+
+// 공유받은 링크(?v=영상ID)로 들어오면 그 설교를 바로 펼침. 우리 설교 목록에 있는 영상만 열림
+async function openShared(id, v1, v2) {
+  if (!v1.some(v => v.id === id)) {
+    if (!v2.some(v => v.id === id)) return;
+    await switchTab(2);
+  }
+  await playVideo(id, true);
+}
+
 async function loadInitial() {
+  const sharedId = videoIdOf(new URLSearchParams(location.search).get('v') || '');
   const [v1, v2] = await Promise.all([
     fetchAllVideos(PLAYLISTS[1]),
     fetchAllVideos(PLAYLISTS[2])
@@ -368,6 +457,8 @@ async function loadInitial() {
   renderFeatured(v1[0]);
   renderGrid(v1.slice(1));
   document.getElementById('videoCount').textContent = v1.length + '편';
+  renderStarters([...v1, ...v2]);
+  if (sharedId) await openShared(sharedId, v1, v2);
 }
 
 function renderFeatured(v) {
@@ -390,10 +481,14 @@ function formatDate(str) {
 function renderGrid(videos) {
   const grid = document.getElementById('grid');
   if (!videos.length) {
-    grid.innerHTML = '<div class="status">검색 결과가 없습니다.</div>';
+    grid.innerHTML = '<div class="status">' + (loadError && !allVideos.length ? loadError : '검색 결과가 없습니다.') + '</div>';
     return;
   }
-  grid.innerHTML = videos.map(v => `
+  grid.innerHTML = videos.map(cardHtml).join('');
+}
+
+function cardHtml(v) {
+  return `
     <div class="card${v.id === currentVideoId ? ' playing' : ''}" onclick="playVideo('${v.id}')">
       <div class="thumbnail">
         <img src="${v.thumb}" alt="" loading="lazy">
@@ -403,21 +498,23 @@ function renderGrid(videos) {
         <div class="card-title">${v.title}</div>
       </div>
     </div>
-  `).join('');
+  `;
 }
 
-async function playVideo(id) {
+async function playVideo(id, shared) {
   // 연대기 합본에서도 찾을 수 있도록
   const series = document.getElementById('seriesSelect').value;
   const base = await getFilterBase(series);
-  const video = base.find(v => v.id === id) || allVideos.find(v => v.id === id);
+  const video = base.find(v => v.id === id) || Object.values(cache).flat().find(v => v.id === id);
   if (!video) return;
   currentVideoId = id;
-  document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+  document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${id}?playsinline=1${shared ? '' : '&autoplay=1'}`;
   document.getElementById('playerTitle').textContent = video.title;
   document.getElementById('playerDate').textContent = formatDate(video.date);
   document.getElementById('playerSection').classList.add('active');
-  document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('playerSection').scrollIntoView({ behavior: shared ? 'auto' : 'smooth' });
+  document.getElementById('shareMsg').textContent = '';
+  history.replaceState(null, '', '?v=' + id);
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   let filtered = base;
   if (series) filtered = filtered.filter(v => detectSeries(v.title) === series);
@@ -480,6 +577,7 @@ async function filterVideos() {
 async function closePlayer() {
   document.getElementById('playerSection').classList.remove('active');
   document.getElementById('ytPlayer').src = '';
+  if (currentVideoId) history.replaceState(null, '', '/');
   currentVideoId = null;
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const series = document.getElementById('seriesSelect').value;
@@ -490,6 +588,45 @@ async function closePlayer() {
   renderFeatured(filtered[0]);
   renderGrid(filtered.slice(1));
 }
+
+async function shareSermon() {
+  if (!currentVideoId) return;
+  const title = document.getElementById('playerTitle').textContent;
+  const url = location.origin + '/?v=' + currentVideoId;
+  const msg = document.getElementById('shareMsg');
+  if (navigator.share) {
+    try { await navigator.share({ title: title, text: title, url: url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(title + '\n' + url);
+    msg.textContent = '주소를 복사했습니다. 카카오톡이나 문자에 붙여 넣어 보내세요.';
+  } catch (e) {
+    window.prompt('아래 주소를 복사해서 보내세요.', url);
+  }
+}
+
+// 홈 화면에 추가
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+window.addEventListener('appinstalled', () => { document.getElementById('installBox').hidden = true; });
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+  document.getElementById('installBox').hidden = true;
+}
+function installApp() {
+  if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+  const ua = navigator.userAgent;
+  const help = document.getElementById('installHelp');
+  const ios = '<strong>아이폰</strong> (사파리에서)<br>1. 공유 버튼 누르기 (안 보이면 ··· 먼저)<br>2. “홈 화면에 추가” 누르기<br>3. “추가” 누르기';
+  const and = '<strong>갤럭시·안드로이드</strong> (크롬에서)<br>1. 오른쪽 위 ⋮ 누르기<br>2. “홈 화면에 추가” 누르기<br>3. “설치” 누르기';
+  if (/KAKAOTALK/i.test(ua)) {
+    help.innerHTML = '카카오톡 안에서는 추가할 수 없습니다.<br><a href="kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + '/') + '">인터넷 앱으로 열기</a>를 누른 뒤 다시 해주세요.';
+  } else {
+    help.innerHTML = /iPhone|iPad|iPod/i.test(ua) ? ios : /Android/i.test(ua) ? and : ios + '<br><br>' + and;
+  }
+  help.hidden = !help.hidden;
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
 
 loadInitial();
 </script>
