@@ -144,6 +144,31 @@
   .starter-section { max-width: 900px; margin: 0 auto; padding: 24px 16px 4px; }
   .starter-section h2 { font-family: 'Noto Serif KR', serif; font-size: 20px; margin-bottom: 12px; }
 
+  /* GNTV 방송녹화 · 신약 연대기성경읽기 안내 */
+  .promo { max-width: 900px; margin: 14px auto 14px; padding: 0 16px; }
+  .promo-box { background: #fff; border: 1px solid var(--gold); border-left: 5px solid var(--gold); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(26,39,68,0.08); }
+  .promo-box summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .promo-box summary::-webkit-details-marker { display: none; }
+  .promo-ico { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .promo-head { flex: 1; min-width: 0; }
+  .promo-tag { display: block; width: fit-content; font-size: 12px; font-weight: 700; color: var(--navy); background: var(--gold-light); border-radius: 4px; padding: 1px 7px; margin-bottom: 3px; }
+  .promo-title { display: block; font-family: 'Noto Serif KR', serif; font-size: 17px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+  .promo-sub { display: block; margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+  .promo-arrow { flex: none; font-size: 15px; color: var(--text-sub); transition: transform .2s; }
+  .promo-box[open] .promo-arrow { transform: rotate(180deg); }
+  .promo-body { padding: 4px 18px 20px; border-top: 1px solid var(--border); font-size: 16px; line-height: 1.75; word-break: keep-all; }
+  .promo-body h3 { margin: 18px 0 8px; font-family: 'Noto Serif KR', serif; font-size: 17px; color: var(--navy); }
+  .promo-body dl { display: grid; grid-template-columns: 64px 1fr; gap: 6px 10px; }
+  .promo-body dt { font-weight: 700; color: var(--navy); }
+  .promo-body dd { color: var(--text-main); }
+  .promo-sch { list-style: none; }
+  .promo-sch li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+  .promo-sch li:last-child { border-bottom: none; }
+  .promo-sch b { flex: none; width: 58px; color: var(--navy); }
+  .promo-note { margin-top: 10px; font-size: 14px; color: var(--text-sub); }
+  .promo-call { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; min-height: 54px; border-radius: 8px; background: var(--navy); color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; }
+  .promo-call:focus-visible, .promo-box summary:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+
   /* 처음 오신 분 · 홈 화면에 추가 */
   .welcome { max-width: 900px; margin: 0 auto; padding: 12px 16px 36px; }
   .welcome-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 24px 20px; text-align: center; }
@@ -221,6 +246,51 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 </header>
+
+<!-- GNTV 방송녹화 · 신약 연대기성경읽기 안내 (2027.2.26 이후 자동으로 숨김) -->
+<section class="promo" id="promo" aria-label="연대기 성경읽기 방송녹화 안내">
+  <details class="promo-box">
+    <summary>
+      <span class="promo-ico" aria-hidden="true">📖</span>
+      <span class="promo-head">
+        <span class="promo-tag">참여 안내</span>
+        <span class="promo-title">연대기 성경읽기 공개 방송녹화</span>
+        <span class="promo-sub">2027년 2월 22일(월)~26일(금) · 20명 선착순</span>
+      </span>
+      <span class="promo-arrow" aria-hidden="true">▼</span>
+    </summary>
+    <div class="promo-body">
+      <h3>공개 방송녹화 사전 예약</h3>
+      <dl>
+        <dt>일시</dt><dd>2027년 2월 22일(월) ~ 26일(금)<br>오전 9:30 ~ 오후 5:30 (하루 7강 녹화 예정)</dd>
+        <dt>장소</dt><dd>GNTV 고양시 덕양구 충장로 118-31, 602호 스튜디오</dd>
+        <dt>신청</dt><dd>20명 선착순 마감</dd>
+        <dt>혜택</dt><dd>방송용 교재 제공</dd>
+        <dt>지참</dt><dd>성경, 중식대 10,000원(인근 식당)</dd>
+      </dl>
+
+      <h3>날짜별 녹화 강의</h3>
+      <ul class="promo-sch">
+        <li><b>22일(월)</b><span>63~69강 · 복음시대</span></li>
+        <li><b>23일(화)</b><span>70~76강 · 복음시대, 교회시대</span></li>
+        <li><b>24일(수)</b><span>77~83강 · 교회시대</span></li>
+        <li><b>25일(목)</b><span>84~90강 · 교회시대</span></li>
+        <li><b>26일(금)</b><span>91~98강 · 교회시대, 종말시대</span></li>
+      </ul>
+      <p class="promo-note">* 녹화 일정은 사정에 따라 달라질 수 있습니다.</p>
+
+      <h3>신약 연대기성경읽기 책자 보급</h3>
+      <p>구약에 이어 신약 연대기성경읽기 책자 2권을 전국 성도님들께 사전 예약을 받아 보급합니다.</p>
+      <dl style="margin-top:8px">
+        <dt>5권</dt><dd>복음시대, 교회시대-1 (63~80강)</dd>
+        <dt>6권</dt><dd>교회시대-2, 종말시대 (81~98강)</dd>
+        <dt>가격</dt><dd>권당 10,000원 (택배비 3,000원 별도)</dd>
+      </dl>
+
+      <a class="promo-call" href="tel:07086900921">📞 문의·신청  GNTV 070-8690-0921</a>
+    </div>
+  </details>
+</section>
 
 <div class="tab-bar">
   <button class="tab-btn active" id="tab1" onclick="switchTab(1)">📺 최신 설교</button>
@@ -354,6 +424,21 @@ const PLAYLISTS = {
 // 예: 'https://youtu.be/영상ID',
 const STARTERS = [
 ];
+
+// GNTV 안내 카드: 녹화 마지막 날(2027-02-26)이 지나면 자동으로 숨깁니다. 마감되면 PROMO_CLOSED = true
+const PROMO_END = '2027-02-26';
+const PROMO_CLOSED = false;
+(function () {
+  const el = document.getElementById('promo');
+  if (!el) return;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const today = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  if (today > PROMO_END) { el.hidden = true; return; }
+  if (PROMO_CLOSED) {
+    const tag = el.querySelector('.promo-tag'); if (tag) tag.textContent = '방송녹화 신청 마감';
+    const sub = el.querySelector('.promo-sub'); if (sub) sub.textContent = '책자 사전 예약은 문의해 주세요';
+  }
+})();
 
 let allVideos = [];
 let currentVideoId = null;
